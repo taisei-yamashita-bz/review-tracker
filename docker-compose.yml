@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?.env に MYSQL_ROOT_PASSWORD を設定してください}
+      MYSQL_DATABASE: ${DB_NAME:?.env に DB_NAME を設定してください}
+      MYSQL_USER: ${DB_USERNAME:?.env に DB_USERNAME を設定してください}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?.env に DB_PASSWORD を設定してください}
+    ports:
+      # PCの3306番は使われている可能性があるため、3307番で公開する
+      - "3307:3306"
+    volumes:
+      # データが空のときだけ実行される。schema.sql を変えたら docker compose down -v で作り直す
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql-data:
