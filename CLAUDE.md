@@ -15,6 +15,8 @@ Java 25 / Spring Boot 4.1 / Spring Security / Thymeleaf / MyBatis（Spring Boot 
 - `controller`：入力の受け取りと画面の選択だけを行う。業務ルールを書かない
 - `service`：業務ルールとトランザクションの境界。状態と権限の判定はここで行う
 - `mapper`：MyBatisのSQL。業務上の判断を書かない
+- `domain`：利用者や役割など、各層で使う型
+- `config`：Spring Securityなどの設定
 - 依存の向きは controller → service → mapper の一方向
 
 ## 守ること
