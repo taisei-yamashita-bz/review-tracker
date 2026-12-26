@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import com.example.reviewtracker.domain.FindingDetail;
 import com.example.reviewtracker.domain.FindingFilter;
@@ -51,7 +52,8 @@ public interface FindingMapper {
     @Select("""
             SELECT f.id, d.name AS document_name, d.edition AS document_edition,
                    f.location, f.content, f.severity, f.status,
-                   r.name AS reporter_name, a.name AS assignee_name, f.due_date, f.resolution
+                   r.name AS reporter_name, f.assignee_id, a.name AS assignee_name, f.due_date,
+                   f.resolution, f.version
               FROM findings f
               JOIN documents d ON d.id = f.document_id
               JOIN users r ON r.id = f.reporter_id
@@ -80,6 +82,23 @@ public interface FindingMapper {
             """)
     int insert(@Param("finding") NewFinding finding, @Param("status") FindingStatus status,
             @Param("reporterId") long reporterId, @Param("createdAt") LocalDateTime createdAt);
+
+    /**
+     * versionが一致する場合だけ更新する。0件なら、先に別の更新があった。
+     * resolutionがnullなら、前の対応内容を残す。updatedAtはUTC。
+     */
+    @Update("""
+            <script>
+            UPDATE findings
+               SET status = #{status},
+                   <if test="resolution != null">resolution = #{resolution},</if>
+                   version = version + 1,
+                   updated_at = #{updatedAt}
+             WHERE id = #{id} AND version = #{version}
+            </script>
+            """)
+    int updateStatus(@Param("id") long id, @Param("version") int version, @Param("status") FindingStatus status,
+            @Param("resolution") String resolution, @Param("updatedAt") LocalDateTime updatedAt);
 
     /** 直前に登録した行のID。同じトランザクションの中で呼ぶ。 */
     @Select("SELECT LAST_INSERT_ID()")

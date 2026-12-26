@@ -18,6 +18,14 @@
     <p><a th:href="@{/findings}">一覧に戻る</a></p>
     <h1>指摘詳細</h1>
 
+    <p class="message message-error" role="alert" th:if="${conflictMessage != null}" th:text="${conflictMessage}"></p>
+    <!-- 最新の状態では送り直せないときも、入力した文章をコピーできるように残す -->
+    <div class="field" th:if="${failedAction != null and !result.can(failedAction) and !#strings.isEmpty(comment)}">
+        <label for="unsent-comment">入力した文章</label>
+        <!-- 先頭の改行はブラウザーが1つ取り除くため、足しておく -->
+        <textarea id="unsent-comment" rows="5" readonly th:text="'&#10;' + ${comment}"></textarea>
+    </div>
+
     <dl class="detail">
         <dt>番号</dt>
         <dd class="number" th:text="${f.id()}"></dd>
@@ -49,6 +57,43 @@
         <dd class="multiline" th:if="${f.resolution() != null}" th:text="${f.resolution()}"></dd>
         <dd th:if="${f.resolution() == null}">対応内容はまだありません</dd>
     </dl>
+
+    <!-- 今の状態と権限でできる操作だけを出す。送信後の判定は、サーバー側で改めて行う -->
+    <section th:if="${!result.availableActions().isEmpty()}">
+        <h2>操作</h2>
+        <form class="input-form" th:if="${result.can('START')}"
+              th:action="@{/findings/{id}/start(id=${f.id()})}" method="post">
+            <input type="hidden" name="version" th:value="${f.version()}">
+            <button type="submit" class="button-primary">着手する</button>
+        </form>
+        <form class="input-form" th:if="${result.can('REQUEST_REVIEW')}"
+              th:action="@{/findings/{id}/request-review(id=${f.id()})}" method="post" novalidate>
+            <input type="hidden" name="version" th:value="${f.version()}">
+            <div class="field">
+                <label for="comment">対応内容（1,000文字以内）</label>
+                <textarea id="comment" name="comment" rows="5" th:text="'&#10;' + ${comment ?: ''}"
+                          th:attr="aria-invalid=${commentError != null} ? 'true', aria-describedby=${commentError != null} ? 'comment-error'"></textarea>
+                <p class="field-error" id="comment-error" th:if="${commentError != null}" th:text="${commentError}"></p>
+            </div>
+            <button type="submit" class="button-primary">確認依頼する</button>
+        </form>
+        <form class="input-form" th:if="${result.can('APPROVE')}"
+              th:action="@{/findings/{id}/approve(id=${f.id()})}" method="post">
+            <input type="hidden" name="version" th:value="${f.version()}">
+            <button type="submit" class="button-primary">承認する</button>
+        </form>
+        <form class="input-form" th:if="${result.can('REJECT')}"
+              th:action="@{/findings/{id}/reject(id=${f.id()})}" method="post" novalidate>
+            <input type="hidden" name="version" th:value="${f.version()}">
+            <div class="field">
+                <label for="comment">差し戻しの理由（1,000文字以内）</label>
+                <textarea id="comment" name="comment" rows="5" th:text="'&#10;' + ${comment ?: ''}"
+                          th:attr="aria-invalid=${commentError != null} ? 'true', aria-describedby=${commentError != null} ? 'comment-error'"></textarea>
+                <p class="field-error" id="comment-error" th:if="${commentError != null}" th:text="${commentError}"></p>
+            </div>
+            <button type="submit">差し戻す</button>
+        </form>
+    </section>
 
     <h2>変更履歴</h2>
     <div class="table-wrapper">

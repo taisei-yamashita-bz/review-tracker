@@ -2,12 +2,12 @@ package com.example.reviewtracker.service;
 
 import java.util.List;
 
-/** 登録の入力に誤りがある。誤りのある項目を、すべてまとめて持つ。 */
+/** 登録または状態の変更の入力に誤りがある。誤りのある項目を、すべてまとめて持つ。 */
 public class InvalidFindingException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
-    /** fieldは、NewFindingの項目名。 */
+    /** fieldは、登録ならNewFindingの項目名、状態の変更ならcomment。 */
     public record InputError(String field, String message) {
     }
 
