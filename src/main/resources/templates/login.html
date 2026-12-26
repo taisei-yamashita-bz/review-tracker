@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ログイン | 設計レビュー指摘管理</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<main>
+<main class="login-card">
+    <p class="app-name">設計レビュー指摘管理</p>
     <h1>ログイン</h1>
-    <p th:if="${param.error}" role="alert">メールアドレスまたはパスワードが違います</p>
-    <p th:if="${param.logout}" role="status">ログアウトしました</p>
+    <p class="message message-error" th:if="${param.error}" role="alert">メールアドレスまたはパスワードが違います</p>
+    <p class="message" th:if="${param.logout}" role="status">ログアウトしました</p>
     <!-- th:action を使うと、CSRF対策の値が自動で埋め込まれる -->
     <form th:action="@{/login}" method="post">
         <p>
@@ -20,7 +22,7 @@
             <label for="password">パスワード</label>
             <input type="password" id="password" name="password" autocomplete="current-password" required>
         </p>
-        <button type="submit">ログイン</button>
+        <button type="submit" class="button-primary">ログイン</button>
     </form>
 </main>
 </body>
