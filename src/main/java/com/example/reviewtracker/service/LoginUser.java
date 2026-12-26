@@ -15,12 +15,14 @@ public class LoginUser extends User {
 
     private final Long id;
     private final String name;
+    private final Role role;
 
     public LoginUser(Long id, String name, String email, String passwordHash, Role role) {
         // Spring Securityでは、役割を「ROLE_」で始まる権限として表す
         super(email, passwordHash, AuthorityUtils.createAuthorityList("ROLE_" + role.name()));
         this.id = id;
         this.name = name;
+        this.role = role;
     }
 
     public Long getId() {
@@ -29,5 +31,9 @@ public class LoginUser extends User {
 
     public String getName() {
         return name;
+    }
+
+    public Role getRole() {
+        return role;
     }
 }

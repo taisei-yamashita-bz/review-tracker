@@ -18,6 +18,7 @@ import org.apache.ibatis.session.SqlSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -122,6 +123,18 @@ class FindingListTest {
         assertThat(open("/findings?status=&assigneeId=&severity="))
                 .contains("1 / 2ページ（全21件）", "href=\"/findings?page=2\"")
                 .doesNotContain("前へ");
+    }
+
+    @ParameterizedTest
+    @EnumSource(Role.class)
+    void 登録ボタンは指摘者にだけ出る(Role role) throws Exception {
+        LoginUser loginUser = new LoginUser(1L, "ログイン中の人", "list-test@example.com", "unused", role);
+
+        String html = mockMvc.perform(get("/findings").with(user(loginUser)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(html.contains("href=\"/findings/new\">指摘を登録</a>")).isEqualTo(role == Role.REVIEWER);
     }
 
     @Test
