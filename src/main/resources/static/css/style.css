@@ -1,4 +1,4 @@
-/* ログイン画面と指摘一覧で共用する */
+/* すべての画面で共用する */
 :root {
     --text: #1f2933;
     --text-sub: #52606d;
@@ -26,6 +26,11 @@ body {
 h1 {
     margin: 0 0 1rem;
     font-size: 1.5rem;
+}
+
+h2 {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.125rem;
 }
 
 main {
@@ -252,6 +257,39 @@ tbody tr:last-child td {
 .overdue-label {
     margin-left: 0.25rem;
     color: var(--danger);
+}
+
+/* 詳細 */
+.detail {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.detail dt {
+    color: var(--text-sub);
+}
+
+.detail dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.detail .overdue {
+    padding-left: 0.5rem;
+    box-shadow: inset 4px 0 var(--danger);
+}
+
+/* 入力された改行を、そのまま改行として見せる */
+.multiline {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .empty {

@@ -1,12 +1,15 @@
 package com.example.reviewtracker.mapper;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import com.example.reviewtracker.domain.FindingDetail;
 import com.example.reviewtracker.domain.FindingFilter;
+import com.example.reviewtracker.domain.FindingHistory;
 import com.example.reviewtracker.domain.FindingSummary;
 
 @Mapper
@@ -40,4 +43,26 @@ public interface FindingMapper {
 
     @Select("<script>SELECT COUNT(*) FROM findings f " + FILTER + "</script>")
     int count(@Param("filter") FindingFilter filter);
+
+    @Select("""
+            SELECT f.id, d.name AS document_name, d.edition AS document_edition,
+                   f.location, f.content, f.severity, f.status,
+                   r.name AS reporter_name, a.name AS assignee_name, f.due_date, f.resolution
+              FROM findings f
+              JOIN documents d ON d.id = f.document_id
+              JOIN users r ON r.id = f.reporter_id
+              JOIN users a ON a.id = f.assignee_id
+             WHERE f.id = #{id}
+            """)
+    Optional<FindingDetail> findDetail(@Param("id") long id);
+
+    /** 新しい順。同じ日時なら、後から登録した行を先にする（docs/03）。 */
+    @Select("""
+            SELECT h.from_status, h.to_status, h.comment, u.name AS operator_name, h.operated_at
+              FROM finding_histories h
+              JOIN users u ON u.id = h.operator_id
+             WHERE h.finding_id = #{findingId}
+             ORDER BY h.operated_at DESC, h.id DESC
+            """)
+    List<FindingHistory> findHistories(@Param("findingId") long findingId);
 }

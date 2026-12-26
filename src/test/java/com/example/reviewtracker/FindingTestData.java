@@ -8,7 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import com.example.reviewtracker.domain.FindingStatus;
 import com.example.reviewtracker.domain.Severity;
 
-/** 一覧のテストで使うデータ。@Transactional を付けたテストの中だけで使う。 */
+/** 一覧と詳細のテストで使うデータ。@Transactional を付けたテストの中だけで使う。 */
 class FindingTestData {
 
     private final JdbcTemplate jdbcTemplate;
@@ -48,6 +48,25 @@ class FindingTestData {
         // MyBatisは同じトランザクションの検索結果を覚えている。JdbcTemplateでの登録には気づかないため、消しておく
         sqlSession.clearCache();
         return lastInsertId();
+    }
+
+    /** 文章を指定して登録する。resolutionは、対応内容がまだなければnull。 */
+    long insertFindingWithText(String content, String resolution, FindingStatus status, long assigneeId,
+            LocalDate dueDate) {
+        long id = insertFinding("箇所", Severity.HIGH, status, assigneeId, dueDate);
+        jdbcTemplate.update("UPDATE findings SET content = ?, resolution = ? WHERE id = ?", content, resolution, id);
+        sqlSession.clearCache();
+        return id;
+    }
+
+    /** operatedAtUtcは、時間帯の変換が入らないよう、文字列のまま保存する。 */
+    void insertHistory(long findingId, FindingStatus from, FindingStatus to, String comment, long operatorId,
+            String operatedAtUtc) {
+        jdbcTemplate.update("""
+                INSERT INTO finding_histories (finding_id, from_status, to_status, comment, operator_id, operated_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """, findingId, from == null ? null : from.name(), to.name(), comment, operatorId, operatedAtUtc);
+        sqlSession.clearCache();
     }
 
     private long lastInsertId() {

@@ -70,7 +70,7 @@
                     <span th:text="${f.documentName()}"></span>
                     <span class="edition" th:text="${f.documentEdition()}"></span>
                 </td>
-                <td class="location" th:text="${f.location()}"></td>
+                <td class="location"><a th:href="@{/findings/{id}(id=${f.id()})}" th:text="${f.location()}"></a></td>
                 <td><span class="severity" th:classappend="|severity-${f.severity().name()}|"
                           th:text="${f.severity().label}"></span></td>
                 <td><span class="status" th:classappend="|status-${f.status().name()}|"

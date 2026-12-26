@@ -78,6 +78,14 @@ class FindingListTest {
     }
 
     @Test
+    void 該当箇所から詳細画面へ移れる() throws Exception {
+        long id = data.insertFinding("3.2 入力チェック", Severity.HIGH, FindingStatus.OPEN, developer, TODAY);
+
+        assertThat(tableBody(open("/findings")))
+                .contains("<a href=\"/findings/" + id + "\">3.2 入力チェック</a>");
+    }
+
+    @Test
     void 今日が期限のものと完了したものには期限切れと出ない() throws Exception {
         data.insertFinding("今日が期限", Severity.LOW, FindingStatus.OPEN, developer, TODAY);
         data.insertFinding("昨日までに完了", Severity.LOW, FindingStatus.DONE, developer, TODAY.minusDays(1));

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>指摘詳細 | 設計レビュー指摘管理</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <span class="app-name">設計レビュー指摘管理</span>
+    <span class="user-name" th:text="${userName}"></span>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">ログアウト</button>
+    </form>
+</header>
+<main th:with="f=${result.finding()}">
+    <p><a th:href="@{/findings}">一覧に戻る</a></p>
+    <h1>指摘詳細</h1>
+
+    <dl class="detail">
+        <dt>番号</dt>
+        <dd class="number" th:text="${f.id()}"></dd>
+        <dt>設計書</dt>
+        <dd>
+            <span th:text="${f.documentName()}"></span>
+            <span class="edition" th:text="${f.documentEdition()}"></span>
+        </dd>
+        <dt>該当箇所</dt>
+        <dd th:text="${f.location()}"></dd>
+        <dt>重要度</dt>
+        <dd><span class="severity" th:classappend="|severity-${f.severity().name()}|"
+                  th:text="${f.severity().label}"></span></dd>
+        <dt>状態</dt>
+        <dd><span class="status" th:classappend="|status-${f.status().name()}|"
+                  th:text="${f.status().label}"></span></dd>
+        <dt>指摘者</dt>
+        <dd th:text="${f.reporterName()}"></dd>
+        <dt>担当者</dt>
+        <dd th:text="${f.assigneeName()}"></dd>
+        <dt>期限</dt>
+        <dd th:classappend="${result.overdue()} ? 'overdue'">
+            <span th:text="${#temporals.format(f.dueDate(), 'yyyy/MM/dd')}"></span>
+            <strong class="overdue-label" th:if="${result.overdue()}">期限切れ</strong>
+        </dd>
+        <dt>内容</dt>
+        <dd class="multiline" th:text="${f.content()}"></dd>
+        <dt>最新の対応内容</dt>
+        <dd class="multiline" th:if="${f.resolution() != null}" th:text="${f.resolution()}"></dd>
+        <dd th:if="${f.resolution() == null}">対応内容はまだありません</dd>
+    </dl>
+
+    <h2>変更履歴</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">日時</th>
+                <th scope="col">操作した人</th>
+                <th scope="col">変更前</th>
+                <th scope="col">変更後</th>
+                <th scope="col">対応内容・理由</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${result.histories()}" th:with="h=${row.history()}">
+                <td class="nowrap" th:text="${#temporals.format(row.operatedAt(), 'yyyy/MM/dd HH:mm')}"></td>
+                <td class="nowrap" th:text="${h.operatorName()}"></td>
+                <!-- 登録の行だけ、変更前の状態がない -->
+                <td class="nowrap" th:text="${h.fromStatus() == null ? '登録' : h.fromStatus().label}"></td>
+                <td class="nowrap" th:text="${h.toStatus().label}"></td>
+                <td class="multiline" th:text="${h.comment() ?: '－'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
