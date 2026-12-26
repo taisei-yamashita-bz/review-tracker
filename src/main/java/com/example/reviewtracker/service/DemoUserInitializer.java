@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,12 +19,13 @@ import com.example.reviewtracker.mapper.UserMapper;
 /** demoプロファイルで起動し、usersが空のときだけ、架空の利用者を登録する（docs/04）。 */
 @Service
 @Profile("demo")
+@Order(1)
 public class DemoUserInitializer implements ApplicationRunner {
 
-    private record DemoUser(String name, String email, Role role) {
+    record DemoUser(String name, String email, Role role) {
     }
 
-    private static final List<DemoUser> DEMO_USERS = List.of(
+    static final List<DemoUser> DEMO_USERS = List.of(
             new DemoUser("指摘者A", "reviewer-a@example.com", Role.REVIEWER),
             new DemoUser("担当者A", "developer-a@example.com", Role.DEVELOPER),
             new DemoUser("担当者B", "developer-b@example.com", Role.DEVELOPER),

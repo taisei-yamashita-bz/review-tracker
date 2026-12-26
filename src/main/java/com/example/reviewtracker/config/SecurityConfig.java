@@ -16,6 +16,8 @@ public class SecurityConfig {
         return http
                 // 個別に許可したURL以外は、すべてログインを必須にする
                 .authorizeHttpRequests(authorize -> authorize
+                        // ログイン画面でも使うため、CSSだけは未ログインでも読める
+                        .requestMatchers("/css/**").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

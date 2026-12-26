@@ -1,0 +1,270 @@
+/* ログイン画面と指摘一覧で共用する */
+:root {
+    --text: #1f2933;
+    --text-sub: #52606d;
+    --border: #cbd2d9;
+    --background: #f5f7fa;
+    --surface: #ffffff;
+    --primary: #1f5f8b;
+    --primary-dark: #174a6d;
+    --danger: #a61b1b;
+    --danger-background: #fdecea;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--background);
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+    line-height: 1.6;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+}
+
+main {
+    max-width: 75rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+a {
+    color: var(--primary);
+}
+
+button,
+input,
+select {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #7b8794;
+    border-radius: 4px;
+    color: inherit;
+    background: var(--surface);
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--background);
+}
+
+.button-primary {
+    border-color: var(--primary);
+    color: #ffffff;
+    background: var(--primary);
+}
+
+.button-primary:hover {
+    background: var(--primary-dark);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #f0b429;
+    outline-offset: 2px;
+}
+
+.app-name {
+    font-weight: bold;
+}
+
+/* ヘッダー */
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.user-name {
+    margin-left: auto;
+}
+
+/* ログイン */
+.login-card {
+    max-width: 24rem;
+    margin: 4rem auto;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.login-card .app-name {
+    margin: 0;
+    color: var(--text-sub);
+}
+
+.login-card label {
+    display: block;
+}
+
+.login-card input,
+.login-card button {
+    width: 100%;
+}
+
+.message {
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid var(--primary);
+    background: var(--background);
+}
+
+.message-error {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--danger-background);
+}
+
+/* 絞り込み */
+.filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.filter label {
+    display: block;
+    color: var(--text-sub);
+    font-size: 0.875rem;
+}
+
+.filter select {
+    min-width: 9rem;
+}
+
+.filter a {
+    padding: 0.5rem 0;
+}
+
+/* 一覧 */
+.table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+table {
+    width: 100%;
+    min-width: 52rem;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+th {
+    color: var(--text-sub);
+    background: var(--background);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.number {
+    font-variant-numeric: tabular-nums;
+}
+
+.edition {
+    color: var(--text-sub);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.location {
+    overflow-wrap: anywhere;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.severity-HIGH {
+    color: var(--danger);
+    font-weight: bold;
+}
+
+.status {
+    display: inline-block;
+    padding: 0 0.625rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.status-OPEN {
+    background: #e4e7eb;
+}
+
+.status-IN_PROGRESS {
+    color: #174a6d;
+    background: #dceefb;
+}
+
+.status-IN_REVIEW {
+    color: #6b4000;
+    background: #fff3c4;
+}
+
+.status-DONE {
+    color: #0c5132;
+    background: #d8f3e3;
+}
+
+/* 色だけに頼らず、「期限切れ」の文字も出す */
+.overdue {
+    background: var(--danger-background);
+}
+
+.overdue td:first-child {
+    box-shadow: inset 4px 0 var(--danger);
+}
+
+.overdue-label {
+    margin-left: 0.25rem;
+    color: var(--danger);
+}
+
+.empty {
+    padding: 3rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    text-align: center;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
