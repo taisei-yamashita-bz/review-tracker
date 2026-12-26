@@ -1,8 +1,10 @@
 package com.example.reviewtracker.mapper;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -10,7 +12,9 @@ import org.apache.ibatis.annotations.Select;
 import com.example.reviewtracker.domain.FindingDetail;
 import com.example.reviewtracker.domain.FindingFilter;
 import com.example.reviewtracker.domain.FindingHistory;
+import com.example.reviewtracker.domain.FindingStatus;
 import com.example.reviewtracker.domain.FindingSummary;
+import com.example.reviewtracker.domain.NewFinding;
 
 @Mapper
 public interface FindingMapper {
@@ -65,4 +69,28 @@ public interface FindingMapper {
              ORDER BY h.operated_at DESC, h.id DESC
             """)
     List<FindingHistory> findHistories(@Param("findingId") long findingId);
+
+    /** createdAtはUTC。 */
+    @Insert("""
+            INSERT INTO findings (document_id, location, content, severity, status, reporter_id,
+                                  assignee_id, due_date, created_at, updated_at)
+            VALUES (#{finding.documentId}, #{finding.location}, #{finding.content}, #{finding.severity},
+                    #{status}, #{reporterId}, #{finding.assigneeId}, #{finding.dueDate},
+                    #{createdAt}, #{createdAt})
+            """)
+    int insert(@Param("finding") NewFinding finding, @Param("status") FindingStatus status,
+            @Param("reporterId") long reporterId, @Param("createdAt") LocalDateTime createdAt);
+
+    /** 直前に登録した行のID。同じトランザクションの中で呼ぶ。 */
+    @Select("SELECT LAST_INSERT_ID()")
+    long lastInsertId();
+
+    /** fromStatusは登録時だけnull。operatedAtはUTC。 */
+    @Insert("""
+            INSERT INTO finding_histories (finding_id, from_status, to_status, comment, operator_id, operated_at)
+            VALUES (#{findingId}, #{fromStatus}, #{toStatus}, #{comment}, #{operatorId}, #{operatedAt})
+            """)
+    int insertHistory(@Param("findingId") long findingId, @Param("fromStatus") FindingStatus fromStatus,
+            @Param("toStatus") FindingStatus toStatus, @Param("comment") String comment,
+            @Param("operatorId") long operatorId, @Param("operatedAt") LocalDateTime operatedAt);
 }

@@ -16,6 +16,7 @@
 </header>
 <main>
     <h1>指摘一覧</h1>
+    <p th:if="${canCreate}"><a class="button-link" th:href="@{/findings/new}">指摘を登録</a></p>
 
     <!-- 条件をURLに残すため、GETで送る。ページは送らず、絞り込み直すと1ページ目に戻す -->
     <form class="filter" th:action="@{/findings}" method="get">

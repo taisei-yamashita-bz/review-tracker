@@ -42,6 +42,7 @@ public class FindingController {
         FindingPage result = findingService.findPage(filter, page);
 
         model.addAttribute("userName", loginUser.getName());
+        model.addAttribute("canCreate", findingService.canCreate(loginUser));
         model.addAttribute("filter", filter);
         model.addAttribute("result", result);
         model.addAttribute("statuses", FindingStatus.values());
