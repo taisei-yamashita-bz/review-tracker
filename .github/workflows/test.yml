@@ -1,0 +1,57 @@
+name: テスト
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # .env.example と同じ値。接続先とポートは、アプリの既定値（localhost、3307）を使う
+      DB_NAME: review_tracker
+      DB_USERNAME: review_tracker
+    steps:
+      # アクションは、後から中身が変わらないようにコミットSHAで固定する
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: この実行だけで使うパスワードを作る
+        run: |
+          for name in MYSQL_ROOT_PASSWORD DB_PASSWORD; do
+            value="$(openssl rand -hex 24)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+
+      - name: MySQLを起動し、準備ができるまで待つ
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: テストを実行する
+        # ジョブの上限で止まると結果を保存できないため、先にここで止める
+        timeout-minutes: 10
+        run: ./gradlew test
+
+      - name: 失敗したときのテスト結果を保存する
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: |
+            build/reports/tests/test
+            build/test-results/test
+          # テストの前に失敗したときは、結果のファイルがない
+          if-no-files-found: ignore
+          retention-days: 7
