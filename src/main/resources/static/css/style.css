@@ -209,6 +209,10 @@ textarea:focus-visible {
     border-color: var(--danger);
 }
 
+.field textarea[readonly] {
+    background: var(--background);
+}
+
 .field-error {
     margin: 0.25rem 0 0;
     color: var(--danger);
@@ -335,6 +339,10 @@ tbody tr:last-child td {
 .detail .overdue {
     padding-left: 0.5rem;
     box-shadow: inset 4px 0 var(--danger);
+}
+
+.input-form + .input-form {
+    margin-top: 1rem;
 }
 
 /* 入力された改行を、そのまま改行として見せる */

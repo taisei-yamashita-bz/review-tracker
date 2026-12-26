@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -30,6 +31,8 @@ public class FindingService {
     private static final int PAGE_SIZE = 20;
     private static final int LOCATION_MAX_LENGTH = 100;
     private static final int CONTENT_MAX_LENGTH = 2000;
+    /** 対応内容と差し戻しの理由で共通 */
+    private static final int COMMENT_MAX_LENGTH = 1000;
 
     /** 担当に選べる役割（docs/02） */
     private static final List<Role> ASSIGNABLE_ROLES = List.of(Role.DEVELOPER, Role.APPROVER);
@@ -61,16 +64,23 @@ public class FindingService {
         return new FindingPage(rows, totalCount, page, totalPages);
     }
 
-    /** 指摘1件と、その変更履歴。 */
+    /** 指摘1件と、その変更履歴、ログインした人が今できる操作。 */
     @Transactional(readOnly = true)
-    public FindingDetailView findDetail(long id) {
-        FindingDetail finding = findingMapper.findDetail(id)
-                .orElseThrow(() -> new FindingNotFoundException(id));
+    public FindingDetailView findDetail(LoginUser loginUser, long id) {
+        FindingDetail finding = getFinding(id);
         List<FindingDetailView.HistoryRow> histories = findingMapper.findHistories(id).stream()
                 .map(history -> new FindingDetailView.HistoryRow(history, toJapanTime(history.operatedAt())))
                 .toList();
         boolean overdue = isOverdue(finding.status(), finding.dueDate(), LocalDate.now(clock));
-        return new FindingDetailView(finding, overdue, histories);
+        List<FindingAction> availableActions = Arrays.stream(FindingAction.values())
+                .filter(action -> action.isPermitted(loginUser, finding.assigneeId())
+                        && action.isAvailableIn(finding.status()))
+                .toList();
+        return new FindingDetailView(finding, overdue, histories, availableActions);
+    }
+
+    private FindingDetail getFinding(long id) {
+        return findingMapper.findDetail(id).orElseThrow(() -> new FindingNotFoundException(id));
     }
 
     /** 担当に選べる人。 */
@@ -112,6 +122,43 @@ public class FindingService {
         long id = findingMapper.lastInsertId();
         findingMapper.insertHistory(id, null, FindingStatus.OPEN, null, loginUser.getId(), now);
         return id;
+    }
+
+    /**
+     * 状態を変え、変更履歴を1行残す。判定の順番はdocs/02のとおりで、入れ替えない。
+     * versionは画面を開いたときの値。commentは、確認依頼なら対応内容、差し戻しなら理由。ほかの操作では使わない。
+     */
+    @Transactional
+    public void changeStatus(LoginUser loginUser, long id, FindingAction action, int version, String comment) {
+        FindingDetail finding = getFinding(id);
+        if (!action.isPermitted(loginUser, finding.assigneeId())) {
+            throw new AccessDeniedException("指摘の状態を変える権限がありません");
+        }
+        if (finding.version() != version) {
+            throw new FindingConflictException();
+        }
+        if (!action.isAvailableIn(finding.status())) {
+            throw new InvalidStatusException();
+        }
+        String savedComment = action.requiresComment() ? validComment(action, comment) : null;
+
+        LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
+        String resolution = action == FindingAction.REQUEST_REVIEW ? savedComment : null;
+        // versionの確認からここまでの間に、先に別の更新が入ることもある
+        if (findingMapper.updateStatus(id, version, action.getTo(), resolution, now) == 0) {
+            throw new FindingConflictException();
+        }
+        findingMapper.insertHistory(id, finding.status(), action.getTo(), savedComment, loginUser.getId(), now);
+    }
+
+    private static String validComment(FindingAction action, String comment) {
+        String normalized = normalizeNewlines(comment);
+        List<InputError> errors = new ArrayList<>();
+        validateText(errors, "comment", action.getCommentLabel(), normalized, COMMENT_MAX_LENGTH);
+        if (!errors.isEmpty()) {
+            throw new InvalidFindingException(errors);
+        }
+        return normalized;
     }
 
     /** 選択肢にない値も、選ばれていないときと同じ扱いにする（docs/03）。 */
